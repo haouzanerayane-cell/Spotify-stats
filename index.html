@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Streaming Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#09100c;--glass:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--fg:#f2f7f3;--mut:#93a69a;--acc:#1ed760;--acc2:#7cf3b0;--disp:'Space Grotesk',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(600px 400px at 12% 8%,rgba(30,215,96,.20),transparent 70%),radial-gradient(700px 500px at 92% 30%,rgba(120,80,255,.16),transparent 70%),radial-gradient(600px 500px at 30% 100%,rgba(255,90,140,.10),transparent 70%)}
+main{max-width:900px;margin:0 auto;padding:44px 16px 90px}
+h1{font:700 clamp(34px,7vw,56px)/1.05 var(--disp);margin:0 0 10px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,var(--acc2) 60%,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut)}small.sub{font-size:13px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.drop{display:block;margin:26px 0;padding:44px 20px;text-align:center;cursor:pointer;border-style:dashed;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--acc);background:rgba(30,215,96,.07);transform:translateY(-2px)}
+.drop b{font:700 20px var(--disp)}#status{margin-top:10px;color:var(--acc2)}
+.panel{padding:14px 16px;margin:18px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;background:rgba(255,255,255,.06);border-radius:999px;padding:4px}
+button,select,input[type=date]{font:inherit;color:var(--fg);cursor:pointer}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 15px;transition:.2s}
+.seg button:hover{background:rgba(255,255,255,.08)}
+.seg button.on{background:var(--acc);color:#04120a;font-weight:600}
+select,input[type=date]{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.c{padding:16px 18px;transition:.2s}.c:hover{transform:translateY(-3px);border-color:rgba(30,215,96,.5)}
+.c b{display:block;font:700 30px/1.15 var(--disp);background:linear-gradient(90deg,#fff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.c span{color:var(--mut);font-size:13px}
+.sticky{position:sticky;top:10px;z-index:5;justify-content:space-between;margin:22px 0 14px;background:rgba(14,22,17,.72)}
+.cv{background:linear-gradient(135deg,hsl(var(--h) 55% 40%),hsl(calc(var(--h) + 45) 55% 20%)) center/cover;border-radius:10px;display:grid;place-items:center;font:700 20px var(--disp);color:rgba(255,255,255,.85);flex:none;transition:filter .4s}
+.cv.has span{display:none}
+.hero{position:relative;overflow:hidden;display:flex;gap:22px;align-items:center;padding:22px;margin-bottom:10px;animation:rise .5s both}
+.hbg{position:absolute;inset:-30px;border-radius:0;filter:blur(40px) saturate(1.4);opacity:.45}
+.hero>*:not(.hbg){position:relative}
+.hero .cv{width:150px;height:150px;border-radius:16px;font-size:56px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.hero .k{font:700 13px var(--disp);letter-spacing:.14em;color:var(--acc2);text-transform:uppercase}
+.hero h2{font:700 clamp(24px,5vw,38px)/1.1 var(--disp);margin:4px 0;letter-spacing:-.01em}
+.hero .big{font:700 24px var(--disp);margin-top:10px}
+ol{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:34px 52px 1fr auto;gap:12px;align-items:center;padding:8px 12px 8px 6px;border-radius:14px;position:relative;overflow:hidden;animation:rise .45s both;animation-delay:calc(var(--i)*22ms);transition:background .2s}
+li:hover{background:rgba(255,255,255,.06)}
+li i{position:absolute;left:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--acc),transparent);border-radius:2px}
+li .cv{width:52px;height:52px;font-size:18px}
+.rk{font:700 15px var(--disp);color:var(--mut);text-align:right}
+.nm{min-width:0}.nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm span{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v{text-align:right;font-weight:600}.v small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+#note{color:#ffcf7a;font-size:13px;margin:8px 0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:560px){.hero{flex-direction:column;align-items:flex-start}li{grid-template-columns:26px 46px 1fr auto;gap:9px}li .cv{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Your Streaming Stats</h1>
+<p class="sub">Your data never leaves this page. Everything is calculated in your browser.</p>
+<label class="drop glass" id="drop"><input type="file" id="file" multiple accept=".json,.zip" hidden>
+<b>Drop your Spotify files here</b><br><span class="sub">or click to choose. Pick the ZIP, or select all the Streaming_History_Audio .json files at once.</span><div id="status"></div></label>
+<section id="app" hidden>
+<div class="panel glass"><div class="seg" id="presets"><button data-p="all">All time</button><button data-p="12m">Last 12 months</button><button data-p="ty">This year</button><button data-p="ly">Last year</button></div>
+<div><input type="date" id="from"> <span class="sub">to</span> <input type="date" id="to"></div>
+<select id="min"><option value="0">Count every play</option><option value="10000">Plays of 10s+</option><option value="30000" selected>Plays of 30s+ (Spotify's rule)</option></select></div>
+<div class="cards" id="cards"></div>
+<div class="panel glass sticky"><div class="seg" id="tabs"><button data-t="artists" class="on">Artists</button><button data-t="songs">Songs</button><button data-t="albums">Albums</button></div>
+<div class="seg" id="modes"><button data-m="streams" class="on">By streams</button><button data-m="time">By listening time</button></div></div>
+<div id="note"></div><div id="hero"></div><ol id="list"></ol></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let E=[],tab='artists',mode='streams',C={};
+try{C=JSON.parse(localStorage.getItem('covers')||'{}')}catch(e){}
+const saveC=()=>{try{localStorage.setItem('covers',JSON.stringify(C))}catch(e){}};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=ms=>ms>=3.6e6?(ms/3.6e6).toLocaleString(undefined,{maximumFractionDigits:1})+' h':Math.round(ms/6e4)+' min';
+const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
+
+/* ---- album covers: fetched lazily from Spotify's public oEmbed, cached in your browser ---- */
+let Q=[],inq=new Set(),bad=new Set(),act=0,okN=0,failN=0;
+function need(u){if(!/^spotify:track:/.test(u)||u in C||inq.has(u)||bad.has(u))return;inq.add(u);Q.push(u);pump()}
+function pump(){while(act<4&&Q.length){const u=Q.shift();act++;getCover(u).finally(()=>{act--;pump()})}}
+async function getCover(u){
+  try{
+    const r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/track/'+u.split(':')[2]));
+    if(!r.ok)throw 0;const j=await r.json();if(!j.thumbnail_url)throw 0;
+    C[u]=j.thumbnail_url;okN++;if(okN%10==0)saveC();paint();
+  }catch(e){bad.add(u);failN++;if(failN>=6&&!okN)$('#note').textContent='Album covers could not be loaded right now, so colored tiles are shown instead.'}
+  if(!Q.length)saveC();
+}
+function paint(){document.querySelectorAll('.cv[data-u]').forEach(el=>{const c=C[el.dataset.u];if(c){el.style.backgroundImage='url("'+c+'")';el.classList.add('has')}else need(el.dataset.u)})}
+
+/* ---- loading files ---- */
+function add(rows,seen){
+  if(!Array.isArray(rows))return;
+  for(const r of rows){
+    const song=r.master_metadata_track_name;if(!song)continue;
+    const k=r.ts+'|'+r.spotify_track_uri+'|'+r.ms_played;if(seen.has(k))continue;seen.add(k);
+    E.push({t:Date.parse(r.ts),ms:r.ms_played||0,song,artist:r.master_metadata_album_artist_name||'Unknown',
+      album:r.master_metadata_album_album_name||'Unknown',uri:r.spotify_track_uri||song});
+  }
+}
+async function load(files){
+  const seen=new Set();E=[];$('#status').textContent='Reading your files…';
+  for(const f of files){
+    try{
+      if(/\.zip$/i.test(f.name)){
+        const z=await JSZip.loadAsync(f);
+        for(const n of Object.keys(z.files))if(/(Streaming_History_Audio|endsong).*\.json$/i.test(n))add(JSON.parse(await z.files[n].async('string')),seen);
+      }else add(JSON.parse(await f.text()),seen);
+    }catch(e){console.error(f.name,e)}
+  }
+  if(!E.length){$('#status').textContent='No music plays found. Make sure you chose the Extended Streaming History files.';return}
+  $('#status').textContent='Loaded '+E.length.toLocaleString()+' plays. Drop new files here to reload.';
+  $('#app').hidden=false;preset('all');
+}
+function preset(p){
+  const now=new Date(),y=now.getFullYear();let a,b=now;
+  if(p=='all'){a=new Date(E.reduce((m,e)=>Math.min(m,e.t),Infinity));b=new Date(E.reduce((m,e)=>Math.max(m,e.t),0))}
+  else if(p=='12m')a=new Date(y-1,now.getMonth(),now.getDate());
+  else if(p=='ty')a=new Date(y,0,1);
+  else{a=new Date(y-1,0,1);b=new Date(y-1,11,31)}
+  $('#from').value=ds(a);$('#to').value=ds(b);
+  document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on',x.dataset.p==p));render();
+}
+function filt(){
+  const a=$('#from').value?Date.parse($('#from').value+'T00:00:00'):-Infinity,
+        b=$('#to').value?Date.parse($('#to').value+'T23:59:59'):Infinity,m=+$('#min').value;
+  return E.filter(e=>e.t>=a&&e.t<=b&&e.ms>=m);
+}
+function group(rows,key,name,sub){
+  const M=new Map();
+  for(const e of rows){const k=key(e);let g=M.get(k);if(!g){g={name:name(e),sub:sub?sub(e):'',u:e.uri,n:0,ms:0};M.set(k,g)}g.n++;g.ms+=e.ms}
+  return[...M.values()];
+}
+
+/* ---- drawing the page ---- */
+function render(){
+  if(!E.length)return;
+  const rows=filt(),tot=rows.reduce((s,e)=>s+e.ms,0),cnt=f=>new Set(rows.map(f)).size;
+  const card=(v,l)=>`<div class="c glass"><b>${v}</b><span>${l}</span></div>`;
+  $('#cards').innerHTML=card(cnt(e=>e.uri).toLocaleString(),'different songs')+card(cnt(e=>e.artist).toLocaleString(),'different artists')+
+    card(cnt(e=>e.album+'|'+e.artist).toLocaleString(),'different albums')+card(rows.length.toLocaleString(),'total streams')+card(fmt(tot),'listening time');
+  let items=tab=='artists'?group(rows,e=>e.artist,e=>e.artist):tab=='songs'?group(rows,e=>e.uri,e=>e.song,e=>e.artist):group(rows,e=>e.album+'|'+e.artist,e=>e.album,e=>e.artist);
+  items.sort(mode=='streams'?(a,b)=>b.n-a.n||b.ms-a.ms:(a,b)=>b.ms-a.ms);
+  items=items.slice(0,100);
+  if(tab=='artists'){ /* an artist's picture = cover of their most-played track */
+    const want=new Map(items.map(g=>[g.name,new Map()]));
+    for(const e of rows){const m=want.get(e.artist);if(m)m.set(e.uri,(m.get(e.uri)||0)+1)}
+    items.forEach(g=>{const m=[...want.get(g.name)].sort((a,b)=>b[1]-a[1])[0];if(m)g.u=m[0]});
+  }
+  if(!items.length){$('#hero').innerHTML='<p class="sub">No plays in this period.</p>';$('#list').innerHTML='';return}
+  const key=g=>mode=='streams'?g.n:g.ms,top=key(items[0])||1;
+  const val=g=>mode=='streams'?[g.n.toLocaleString()+' streams',fmt(g.ms)]:[fmt(g.ms),g.n.toLocaleString()+' streams'];
+  const cv=(g,c)=>`<div class="cv ${c||''}" style="--h:${hue(g.name)}" data-u="${esc(g.u)}">${c?'':'<span>'+esc([...g.name][0]||'?')+'</span>'}</div>`;
+  const g0=items[0],v0=val(g0),label={artists:'Top artist',songs:'Top song',albums:'Top album'}[tab];
+  $('#hero').innerHTML=`<div class="hero glass">${cv(g0,'hbg')}<div class="cv" style="--h:${hue(g0.name)}" data-u="${esc(g0.u)}"><span>${esc([...g0.name][0]||'?')}</span></div>
+    <div><div class="k">#1 · ${label}</div><h2>${esc(g0.name)}</h2>${g0.sub?`<div class="sub">${esc(g0.sub)}</div>`:''}<div class="big">${v0[0]} <small class="sub">· ${v0[1]}</small></div></div></div>`;
+  $('#list').innerHTML=items.slice(1).map((g,i)=>{
+    const v=val(g);
+    return`<li style="--i:${Math.min(i,18)}"><span class="rk">${i+2}</span>${cv(g)}<div class="nm"><b>${esc(g.name)}</b>${g.sub?`<span>${esc(g.sub)}</span>`:''}</div>
+    <div class="v">${v[0]}<small>${v[1]}</small></div><i style="width:${100*key(g)/top}%"></i></li>`}).join('');
+  Q=[];inq=new Set();paint();
+}
+$('#file').onchange=e=>load([...e.target.files]);
+const dz=$('#drop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');load([...e.dataTransfer.files])};
+$('#presets').onclick=e=>e.target.dataset.p&&preset(e.target.dataset.p);
+$('#tabs').onclick=e=>{if(!e.target.dataset.t)return;tab=e.target.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==e.target));render()};
+$('#modes').onclick=e=>{if(!e.target.dataset.m)return;mode=e.target.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x==e.target));render()};
+['from','to','min'].forEach(id=>$('#'+id).onchange=()=>{document.querySelectorAll('#presets button').forEach(x=>x.classList.remove('on'));render()});
+</script></main></body></html>
